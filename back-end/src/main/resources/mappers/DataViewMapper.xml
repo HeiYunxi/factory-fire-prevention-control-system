@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="backend.mapper.DataViewMapper">
+    <select id="getUserNum" resultType="java.lang.Integer">
+        select count(1)
+        from user;
+    </select>
+    <select id="getBarData" resultType="java.util.Map">
+        select count(1) as countNum,r.roleName
+        from user u
+                    join role r on r.roleId=u.roleId
+        group by r.roleId
+    </select>
+    <select id="getPieData" resultType="java.util.Map">
+        select  count(1) as value,
+       CASE
+           WHEN initiation = 1 THEN '关闭'
+           WHEN initiation = 2 and deviceStatus=2 THEN '启用故障'
+          WHEN initiation = 2 and deviceStatus=3 THEN '临期'
+           WHEN initiation = 2 and deviceStatus=1 THEN '启用正常'
+        END
+        as name
+from device
+group by name
+    </select>
+    <select id="getColumnarData" resultType="java.util.Map">
+        select typeName as name ,count(typeId) as value
+        from device d
+                 right join (
+            select devicetype.typeName,deviceTypeId
+            from devicetype
+
+        )as dt
+                            on
+                                dt.deviceTypeId = d.typeId
+        group by typeName
+        ORDER BY value DESC ;
+    </select>
+
+    <select id="getLineData" resultType="java.util.Map">
+        select res.*
+        from (
+                 SELECT COUNT(1) AS count,
+                    DATE_FORMAT(MIN(dc.finishDate), '%Y-%m-%d') AS finishDate
+                 FROM
+                     devicecheck dc
+                 WHERE
+                     finishDate IS NOT NULL
+                   and checkType =2
+                 GROUP BY
+                     YEAR (dc.finishDate),
+                     MONTH (dc.finishDate),
+                     DAY (dc.finishDate)
+                 ORDER BY
+                     finishDate DESC
+                     LIMIT 7) res
+        order by res.finishDate;
+    </select>
+
+    <select id="getLineData2" resultType="java.util.Map">
+        select res.*
+        from (
+                 SELECT COUNT(1) AS count,
+                DATE_FORMAT(MIN(d.create_time), '%Y-%m-%d') AS create_time
+                 FROM
+                     detect d
+                 WHERE
+                     fireNum != 0
+                 GROUP BY
+                     YEAR (d.create_time),
+                     MONTH (d.create_time),
+                     DAY (d.create_time)
+                 ORDER BY
+                     create_time DESC
+                     LIMIT 7) res
+        order by res.create_time;
+    </select>
+
+</mapper>

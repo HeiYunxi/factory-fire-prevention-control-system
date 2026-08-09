@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="backend.mapper.CheckMapper">
+
+    <insert id="createCheck" parameterType="backend.entity.Check">
+        insert into devicecheck
+        (deviceId,checkStatus,deadlineDate,checkType,create_time,update_time)
+        values (#{deviceId},#{checkStatus},#{deadlineDate},#{checkType},#{create_time},#{update_time})
+    </insert>
+    <insert id="logFix" parameterType="backend.entity.Check">
+        insert into devicecheck
+        (deviceId,checkStatus,deadlineDate,checkNote,checkType,create_time,update_time)
+        values (#{deviceId},#{checkStatus},#{deadlineDate},#{checkNote},#{checkType},#{create_time},#{update_time})
+    </insert>
+    <insert id="logExp" parameterType="backend.entity.Check">
+        insert into devicecheck
+        (deviceId,checkStatus,checkNote,checkType,create_time,update_time)
+        values (#{deviceId},#{checkStatus},#{checkNote},#{checkType},#{create_time},#{update_time})
+    </insert>
+    <update id="update" parameterType="backend.entity.Check">
+        update devicecheck set
+        <if test="checkStatus != null and checkStatus != 0">
+            `checkStatus`=#{checkStatus},
+        </if>
+        <if test="checkType != null and checkType != 0">
+            `checkType`=#{checkType},
+        </if>
+        <if test="checkArea != null and checkArea != ''">
+            `checkArea`=#{checkArea},
+        </if>
+            <if test="userName != null and userName != ''">
+        `userName`=#{userName},
+    </if>
+        <if test="checkNote != null and checkNote != ''">
+            `checkNote`=#{checkNote},
+        </if>
+        <if test="finishDate != null">
+            `finishDate`=#{finishDate},
+        </if>
+        <if test="update_time != null">
+            `update_time`=#{update_time}
+        </if>
+        where checkId=#{checkId}
+    </update>
+    <select id="getCheckList" parameterType="backend.entity.Check" resultType="map">
+        select c.*, d.*
+        from devicecheck c,
+        (
+        select device.deviceId,deviceNo,deviceName,m.areaName,m.areaId,m.areaPosition
+        from device,
+            (select d.deviceId,a.*
+            from device d,
+                    (select areaId,areaName,areaPosition
+                    from area
+                    where managerId=#{userId}) as a
+                where d.areaId=a.areaId) as m
+                where m.deviceId=device.deviceId
+                )as d
+        <where>
+        c.deviceId = d.deviceId
+        <if test="check.checkStatus != null and check.checkStatus != 0 ">
+            and checkStatus=#{check.checkStatus}
+        </if>
+        <if test="check.checkType != null and check.checkType != 0  ">
+            and checkType=#{check.checkType}
+        </if>
+        </where>
+        ORDER BY
+        deadlineDate ASC;
+            </select>
+
+    <select id="getDeviceCheckLog" parameterType="backend.entity.Check" resultType="map">
+        select *
+            from devicecheck
+        where deviceId=#{deviceId}
+    </select>
+
+    <select id="getLastCheck" parameterType="backend.entity.Check" resultType="backend.entity.Check">
+        select *
+        from devicecheck
+        where deviceId=#{deviceId}
+        ORDER BY create_time DESC
+            limit 1
+    </select>
+</mapper>

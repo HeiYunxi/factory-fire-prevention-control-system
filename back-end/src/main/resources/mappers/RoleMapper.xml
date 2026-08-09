@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="backend.mapper.RoleMapper">
+    <insert id="saveRoleInfo"  parameterType="backend.entity.Role">
+        insert into role
+            (roleName,description,create_time,update_time)
+        values (#{roleName},#{description},#{create_time},#{update_time})
+    </insert>
+
+    <select id="getUserByAccount" resultType="backend.entity.Role">
+        select `userId`,`username`,`phone`,`account` from user where account = #{value}
+    </select>
+
+    <select id="getUserByLoginInfo" resultType="backend.entity.Role">
+        select `userId`,`username`,`phone`,`account`,`create_time`,type from user where account = #{account} and password = #{password}
+    </select>
+
+    <select id="getRoleByUserId" resultType="backend.entity.Role">
+        select `roleId` from user where userId = #{userId}
+    </select>
+    <!-- 所有角色信息-->
+    <select id="roleList" parameterType="int" resultType="backend.entity.Role">
+        select roleId,roleName   from role
+    </select>
+    <delete id="delete"  parameterType="backend.entity.Role">
+        delete from role where roleId=#{roleId}
+    </delete>
+    <!--更新角色信息 -->
+    <update id="update"  parameterType="backend.entity.Role">
+        update role
+        set
+        <if test="roleName != null and roleName != ''">
+            roleName=#{roleName},
+        </if>
+        <if test="description != null and description != ''">
+            description=#{description},
+        </if>
+        <if test="update_time != null">
+            update_time=#{update_time}
+        </if>
+        where roleId=#{roleId}
+    </update>
+
+    <!-- 用户详细信息-->
+    <select id="detail" parameterType="backend.entity.Role" resultType="backend.entity.Role">
+        select * from role
+        <where>
+            <if test="roleId != null and roleId != ''">
+                and roleId=#{roleId}
+            </if>
+        </where>
+    </select>
+    <!-- 查询用户角色信息-->
+    <select id="userRoleList" parameterType="int" resultType="backend.entity.Role">
+        select roleId,(select roleName from role b where b.roleId=a.roleId) rolename
+        from user a
+        <where>
+            <if test="userId != null and userId != ''">
+                and userId=#{userId}
+            </if>
+        </where>
+    </select>
+    <!-- 用户信息分页查询-->
+    <select id="queryRoleList" parameterType="backend.entity.Role" resultType="backend.entity.Role">
+        select * from role
+        <where>
+            <if test="roleName != null and roleName != ''">
+                and roleName  like concat('%', #{roleName}, '%')
+            </if>
+        </where>
+    </select>
+
+    <!-- 查询角色对应的所有userID-->
+    <select id="getRoleUserList" parameterType="int" resultType="backend.entity.User">
+        select userId from  user
+        <where>
+            <if test="roleId != null and roleId != ''">
+                and roleId=#{roleId}
+            </if>
+        </where>
+    </select>
+
+    <update id="updateUserRole"  parameterType="backend.entity.User">
+        update user
+        set
+        <if test="roleId != null and roleId != ''">
+            roleId=#{roleId},
+        </if>
+        <if test="update_time != null">
+            update_time=#{update_time}
+        </if>
+        where userId=#{userId}
+    </update>
+
+<!--    获取当前roleId的所有用户账号、姓名、角色名-->
+    <select id="getUserByRole" parameterType="int" resultType="map">
+        select u.userId ,u.userName,u.account,r.roleName
+        from  user u, role r
+        <where>
+            r.roleId = u.roleId
+            <if test="roleId != null and roleId != ''">
+                and r.roleId=#{roleId}
+            </if>
+        </where>
+    </select>
+</mapper>

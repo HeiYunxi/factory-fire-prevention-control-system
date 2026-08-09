@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="backend.mapper.DeviceTypeMapper">
+
+    <insert id="saveDeviceType" parameterType="backend.entity.DeviceType">
+        insert into devicetype
+        (typeName,description,create_time,update_time)
+        values (#{typeName}, #{description},  #{create_time}, #{update_time})
+    </insert>
+    <select id="getDeviceType" resultType="backend.entity.DeviceType">
+        select * from devicetype
+        where deviceTypeId = #{deviceTypeId}
+    </select>
+    <update id="updateDeviceType" parameterType="backend.entity.DeviceType">
+        update devicetype set
+        <if test="typeName != null and typeName != ''">
+            `typeName`=#{typeName},
+        </if>
+        <if test="description != null and description != ''">
+            `description`=#{description},
+        </if>
+        <if test="update_time != null">
+            `update_time`=#{update_time}
+        </if>
+        where deviceTypeId=#{deviceTypeId}
+    </update>
+    <delete id="deleteDeviceType">
+        delete from devicetype where deviceTypeId=#{deviceTypeId}
+    </delete>
+    <select id="checkRepeatTypeByName" resultType="backend.entity.DeviceType">
+        select typeName from devicetype
+        where typeName = #{typeName}
+    </select>
+
+    <select id="getTypeList" parameterType="backend.entity.DeviceType" resultType="map" >
+        select dt.deviceTypeId,dt.typeName,dt.description,COUNT(d.typeId) AS num
+        from devicetype dt
+        left join device d
+        on  d.typeId = dt.deviceTypeId
+        <where>
+            <if test="typeName != null and typeName !=''">
+                and dt.typeName like concat('%',#{typeName},'%')
+            </if>
+        </where>
+        GROUP BY dt.deviceTypeId
+    </select>
+
+
+</mapper>

@@ -1,0 +1,114 @@
+# ========================
+# OS generated files
+# ========================
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
+
+# ========================
+# IDE / Editor
+# ========================
+.idea/
+*.iml
+*.iws
+*.ipr
+.vscode/
+*.swp
+*.swo
+*~
+.project
+.classpath
+.settings/
+.springBeans
+.factorypath
+.sts4-cache
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+
+# ========================
+# Java / Maven / Spring Boot
+# ========================
+back-end/target/
+**/target/
+*.class
+*.jar
+*.war
+*.ear
+*.nar
+hs_err_pid*
+replay_pid*
+
+# Maven wrapper (keep the wrapper, ignore the jar)
+# !.mvn/wrapper/maven-wrapper.jar
+
+# ========================
+# Node.js / Vue / Vite
+# ========================
+front-end/node_modules/
+**/node_modules/
+front-end/dist/
+**/dist/
+front-end/dist-ssr/
+*.local
+*.tsbuildinfo
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# ========================
+# Runtime / uploaded files
+# ========================
+back-end/Files/avatar/*
+back-end/Files/detectImg/*
+back-end/Files/newsImg/*
+back-end/Files/resultImg/*
+# Keep directory structure
+!back-end/Files/avatar/.gitkeep
+!back-end/Files/detectImg/.gitkeep
+!back-end/Files/newsImg/.gitkeep
+!back-end/Files/resultImg/.gitkeep
+
+# ========================
+# Environment / secrets
+# ========================
+.env
+.env.*
+*.pem
+*.key
+
+# 真实配置文件不提交，仅保留 .example 模板
+# Do NOT commit real config, keep only .example templates
+back-end/src/main/resources/application.properties
+
+# AI 助手工作目录
+.workbuddy/
+
+# 临时脚本
+seq_editor.sh
+msg_editor.sh
+rewrite_msg.sh
+
+# 测试图片目录
+back-end/images/
+
+# ========================
+# Large binary / test media
+# ========================
+*.avi
+*.mp4
+*.mov
+*.mkv
+back-end/HELP.md

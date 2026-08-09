@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="backend.mapper.AreaMapper">
+    <select id="queryAreaList" parameterType="backend.entity.Area" resultType="java.util.HashMap">
+        select a.*,u.userId,u.userName
+        from area a, user u
+        <where>
+            <if test="areaName != null and areaName !=''">
+                and a.areaName like concat('%',#{areaName},'%')
+            </if>
+            <if test="managerId != -1">
+                and a.managerId = #{managerId}
+            </if>
+            and a.managerId = u.userId
+        </where>
+
+    </select>
+
+   <insert id="saveArea" parameterType="backend.entity.Area">
+        insert into area
+        (areaName,description,areaPosition,managerId,create_time,update_time)
+        values (#{areaName}, #{description}, #{areaPosition}, #{managerId}, #{create_time}, #{update_time})
+   </insert>
+
+    <update id="updateArea" parameterType="backend.entity.Area">
+        update area set
+        <if test="areaName != null and areaName != ''">
+            `areaName`=#{areaName},
+        </if>
+        <if test="description != null and description != ''">
+            `description`=#{description},
+        </if>
+        <if test="areaPosition != null and areaPosition != ''">
+            `areaPosition`=#{areaPosition},
+        </if>
+        <if test="managerId != null">
+            `managerId`=#{managerId},
+        </if>
+        <if test="update_time != null">
+            `update_time`=#{update_time}
+        </if>
+        where areaId=#{areaId}
+    </update>
+    <delete id="deleteArea" parameterType="backend.entity.Area">
+delete from area where areaId = #{areaId}
+    </delete>
+    <select id="getAreaDevice" parameterType="Integer" resultType="map">
+        select deviceId
+        from device
+        where areaId = #{areaId}
+    </select>
+
+    <select id="getAreaOptList" parameterType="backend.entity.Area" resultType="map">
+        select areaId,areaName
+        from area
+    </select>
+
+    <select id="getAreaAndManagerByAreaId" parameterType="backend.entity.Area" resultType="map">
+        select a.*,u.userName,u.email,u.phone
+        from area a, user u
+        <where>
+            a.managerId = u.userId
+            and
+            areaId = #{areaId}
+        </where>
+    </select>
+    <select id="getUserIdByArea" resultType="Integer">
+        select managerId
+        from area
+        where areaId = #{areaId}
+    </select>
+    <select id="getAreaByUser" parameterType="Integer" resultType="Integer">
+        select count(1)
+        from area
+        where managerId = #{userId}
+    </select>
+
+</mapper>

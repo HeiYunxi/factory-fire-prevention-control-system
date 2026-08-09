@@ -1,0 +1,194 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="backend.mapper.DeviceMapper">
+
+    <insert id="saveDevice" parameterType="backend.entity.Device">
+        insert into device
+        (deviceName, deviceNo, deviceInfo, initiation,
+         typeId, expirationDate, deviceStatus, period_day,
+         period_month, create_time, update_time)
+        values (#{deviceName}, #{deviceNo}, #{deviceInfo}, #{initiation},
+                #{typeId}, #{expirationDate}, #{deviceStatus}, #{period_day},
+                #{period_month}, #{create_time}, #{update_time})
+    </insert>
+
+    <select id="selectLastId" resultType="Integer">
+        select deviceId
+        from device
+        ORDER BY deviceId DESC LIMIT 1;
+    </select>
+
+    <select id="getDevice" parameterType="backend.entity.Device" resultType="map">
+        select device.*
+        from device
+        where device.deviceId = #{deviceId}
+    </select>
+    <select id="checkRepeatByNo" resultType="backend.entity.Device">
+        select deviceNo
+        from device
+        where deviceNo = #{deviceNo}
+    </select>
+
+    <!--    更新指定设备信息，不包含设备状态-->
+    <update id="update" parameterType="backend.entity.Device">
+        update device
+        set
+        <if test="deviceName != null and deviceName != ''">
+            deviceName=#{deviceName},
+        </if>
+        <if test="deviceInfo != null and deviceInfo != ''">
+            deviceInfo=#{deviceInfo},
+        </if>
+        <if test="typeId!= null ">
+            typeId=#{typeId},
+        </if>
+        <if test="initiation!= null and initiation!=0">
+            initiation=#{initiation},
+        </if>
+        <if test="expirationDate!= null ">
+            expirationDate=#{expirationDate},
+        </if>
+        <if test="period_day!= null ">
+            period_day=#{period_day},
+        </if>
+        <if test="period_month!= null ">
+            period_month=#{period_month},
+        </if>
+        <if test="update_time != null">
+            update_time=#{update_time}
+        </if>
+        where deviceId=#{deviceId}
+    </update>
+
+    <delete id="delete">
+    delete from device where deviceId=#{deviceId}
+    </delete>
+
+<!--    更新指定设备的状态（正常1、故障2）-->
+    <update id="updateStatus" parameterType="backend.entity.Device">
+        update device
+        set
+        <if test="deviceStatus!= null and deviceStatus!=0">
+            deviceStatus=#{deviceStatus},
+        </if>
+        <if test="update_time != null">
+            update_time=#{update_time}
+        </if>
+        where deviceId=#{deviceId}
+    </update>
+
+
+    <!-- 获取DeviceList  deviceName模糊查询-->
+<!--    device表中所有信息、device类型名、所在厂区的areaName-->
+    <select id="queryDeviceList" parameterType="backend.entity.Device" resultType="map">
+        select da.*, dt.typeName as typeName
+        from deviceType dt,
+        (
+            select d.*, a.areaName
+            from device d
+            left join
+                (select a.areaName, d.deviceId
+                from device d, area a
+                where d.areaId = a.areaId
+                ) AS a
+            on a.deviceId = d.deviceId
+        ) AS da
+        <where>
+            dt.deviceTypeId = da.typeId
+            <if test="deviceName != null and deviceName != ''">
+                and da.deviceName like concat('%', #{deviceName}, '%')
+            </if>
+            <if test="typeId!= -1">
+                and da.typeId = #{typeId}
+            </if>
+        </where>
+        order by da.deviceId
+    </select>
+
+    <!--    获取设备检查周期-->
+    <select id="getPeriod" resultType="map">
+        select period_day, period_month
+        from device
+        where deviceId = #{deviceId}
+    </select>
+
+    <!--    areaID下的所有设备-->
+    <select id="deviceListByArea" parameterType="backend.entity.Area" resultType="map">
+        select da.*, dt.typeName as typeName
+        from deviceType dt,
+        (
+        select d.*, a.areaName
+        from device d
+        right join
+        (select a.areaName, d.deviceId
+        from device d, area a
+        where d.areaId = a.areaId
+        <if test="areaId!=null and areaId!=0 ">
+            and a.areaId = #{areaId}
+        </if>
+        <if test="managerId != null and managerId!=0">
+            and a.managerId=#{managerId}
+        </if>
+        ) AS a
+        on a.deviceId = d.deviceId
+        ) AS da
+        <where>
+            dt.deviceTypeId = da.typeId
+        </where>
+        order by da.deviceId
+    </select>
+
+<!--获取指定管理员（userId）的设备列表-->
+    <select id="deviceListByUserId" resultType="map">
+        select da.*, dt.typeName as typeName
+        from deviceType dt,
+            (
+                select d.*, a.areaName
+                from device d
+                right join
+                    (select a.areaName, d.deviceId
+                    from device d, area a
+                    where d.areaId = a.areaId
+                    and a.managerId = #{userId}
+                    ) AS a
+                on a.deviceId = d.deviceId
+            ) AS da
+        <where>
+            dt.deviceTypeId = da.typeId
+        </where>
+        order by da.deviceId
+    </select>
+
+<!--area、device一对一存储-->
+
+    <update id="updateDeviceArea" parameterType="map">
+        update device
+        set
+        <choose>
+            <when test="areaId!= null">
+                    areaId=#{areaId}
+            </when>
+            <otherwise>
+                areaId=NULL
+            </otherwise>
+        </choose>
+        where deviceId=#{deviceId}
+    </update>
+
+
+    <!--获取设备启用状态-->
+    <select id="getInitiation" parameterType="backend.entity.Device" resultType="map">
+        select initiation
+        from device
+        where device.deviceId = #{deviceId}
+    </select>
+
+<!--获取指定类型的设备-->
+    <select id="getTypeDevice" parameterType="backend.entity.Device" resultType="map">
+        select deviceId
+        from device
+        where device.typeId = #{typeId}
+    </select>
+
+</mapper>

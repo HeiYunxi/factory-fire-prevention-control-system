@@ -1,0 +1,194 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="backend.mapper.MenuMapper">
+    <select id="get" resultType="backend.entity.Menu">
+        select `menuId`, `cname`, `ename`, `path`, `icon`, `pid`
+        from menu
+        where menuId = #{menuId}
+    </select>
+
+    <select id="list" resultType="backend.entity.Menu">
+        select `menuId`,`cname`,`ename`,`path`,`icon`,`pid`,`create_date`,`update_date` from menu
+        <where>
+            <if test="menuId != null and menuId != ''">and menuId = #{menuId}</if>
+            <if test="cname != null and cname != ''">and cname = #{cname}</if>
+            <if test="ename != null and ename != ''">and ename = #{ename}</if>
+        </where>
+        <choose>
+            <when test="sort != null and sort.trim() != ''">
+                order by ${sort} ${order}
+            </when>
+            <otherwise>
+                order by sort asc
+            </otherwise>
+        </choose>
+        <if test="offset != null and limit != null">
+            limit #{offset}, #{limit}
+        </if>
+    </select>
+
+    <insert id="save" parameterType="backend.entity.Menu">
+        insert into menu
+        (`cname`,
+         `ename`,
+         `path`,
+         `icon`,
+         `pid`,
+         `sort`,
+         `create_time`,
+         `update_time`)
+        values (#{cname},
+                #{ename},
+                #{path},
+                #{icon},
+                #{pid},
+                #{sort},
+                #{create_time},
+                #{update_time})
+    </insert>
+
+    <update id="update" parameterType="backend.entity.Menu">
+        update menu
+        <set>
+<!--            <if test="cname != null">`cname` = #{cname},</if>-->
+<!--            <if test="ename != null">`ename` = #{ename},</if>-->
+<!--            <if test="path != null">`path` = #{path},</if>-->
+<!--            <if test="pid != null">`pid` = #{pid},</if>-->
+<!--            <if test="sort != null">`sort` = #{sort}</if>-->
+            <if test="icon != null">`icon` = #{icon},</if>
+            <if test="update_time != null">`update_time` = #{update_time},</if>
+        </set>
+        where menuId = #{menuId}
+    </update>
+
+    <delete id="delete">
+        delete
+        from menu
+        where menuId = #{menuId}
+    </delete>
+
+    <select id="listByRoleId" resultType="backend.entity.Menu">
+        select DISTINCT m.menuId,m.cname,m.ename,m.path,m.icon,m.pid
+        from menu m,role_menu rm
+        where m.menuId=rm.menuId and rm.roleId in
+        <foreach item="roleId" collection="array" open="(" separator="," close=")">
+            #{roleId}
+        </foreach>
+    </select>
+
+    <select id="listByUserId" resultType="backend.entity.Menu">
+        SELECT DISTINCT m.menuId,
+                        m.cname,
+                        m.ename,
+                        m.path,
+                        m.icon,
+                        m.pid
+        FROM menu m,
+             menu_role rm,
+             user u
+        WHERE m.menuId = rm.menuId
+          AND u.roleId = rm.roleId
+          AND u.userId = #{userId}
+    </select>
+
+    <!-- 菜单信息分页查询-->
+    <select id="queryMenuList" parameterType="backend.entity.Menu" resultType="backend.entity.Menu">
+        select * from menu
+        <where>
+            <if test="cname != null and cname != ''">
+                and cname like concat('%', #{cname}, '%')
+            </if>
+            <if test="menuId != null and menuId != ''">
+                and menuId!= #{menuId}
+            </if>
+        </where>
+        order by pid,sort
+    </select>
+    <!-- 菜单详细信息-->
+    <select id="detail" parameterType="int" resultType="backend.entity.Menu">
+        select * from menu
+        <where>
+            <if test="menuId != null and menuId != ''">
+                and menuId=#{menuId}
+            </if>
+        </where>
+    </select>
+
+    <!-- 获取所有一级菜单信息-->
+    <select id="getMenuFrist" resultType="backend.entity.Menu">
+        select *
+        from menu
+--         where cname = 'a' or cname = '数据可视化'
+        where pid=0
+        order by sort
+
+    </select>
+    <select id="getUserMenuFrist" resultType="backend.entity.Menu">
+        select *
+        from menu,(
+            select menu_role.menuId
+            from menu_role,user
+            where menu_role.roleId = user.roleId
+              and user.userId =#{userId}
+        )as mid
+        where menu.menuId = mid.menuId
+            and pid=0
+        order by sort
+    </select>
+    <!-- 获取所有下级菜单信息-->
+    <select id="getMenuSon" parameterType="int" resultType="backend.entity.Menu">
+        select *
+        from menu
+        <where>
+            <if test="menuId != null and menuId != ''">
+                and pid=#{menuId}
+            </if>
+        </where>
+        order by sort
+    </select>
+
+    <!-- 获取某个角色对应所有下级菜单信息-->
+    <select id="getRoleMenuSon" parameterType="java.util.Map" resultType="backend.entity.Menu">
+        select * from menu
+        <where>
+            <if test="menuId != null and menuId != ''">
+                and pid=#{menuId}
+            </if>
+            <if test="userId != null and userId != ''">
+                and menuId in (select menuId from menu_role where roleId in (select roleId from user where
+                userId=#{userId}))
+            </if>
+        </where>
+    </select>
+    <!-- 获取角色对应菜单信息-->
+    <select id="getRoleMenu" parameterType="int" resultType="backend.entity.Menu">
+        select * from menu
+        <where>
+            <if test="roleId != null and roleId != ''">
+                and menuId in (select menuId from menu_role where roleId=#{roleId})
+            </if>
+        </where>
+    </select>
+
+    <delete id="deleteRoleMenu" parameterType="int">
+        delete
+        from menu_role
+        where roleId = #{roleId}
+    </delete>
+
+    <insert id="saveRoleMenuInfo" parameterType="java.util.HashMap">
+        insert into menu_role (roleId, menuId)
+        values (#{roleId}, #{menuId})
+    </insert>
+
+    <!-- 获取菜单被使用情况记录数-->
+    <select id="getMenuByUse" parameterType="int" resultType="int">
+        select count(*) from menu_role
+        <where>
+            <if test="menuId != null and menuId != ''">
+                and menuId=#{menuId}
+            </if>
+        </where>
+    </select>
+</mapper>

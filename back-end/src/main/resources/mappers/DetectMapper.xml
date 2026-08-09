@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="backend.mapper.DetectMapper">
+    <insert id="saveDetect" parameterType="backend.entity.Detect">
+        insert into detect
+        (areaId,fireNum,smokeNum,detectionStr,inputImgUrl,resultImgUrl,create_time)
+        values (#{areaId},#{fireNum},#{smokeNum},#{detectionStr},#{inputImgUrl},#{resultImgUrl},#{create_time})
+    </insert>
+<select id="queryDetectList" parameterType="map" resultType="map">
+    select d.*,a.areaName
+    from detect d , area a
+    <where>
+        a.areaId = d.areaId
+        <if test="areaId != null and areaId != -1">
+            and d.areaId = #{areaId}
+        </if>
+        <if test="dateFrom!= null and dateTo!= null">
+    and d.create_time between #{dateFrom} and #{dateTo}
+        </if>
+    </where>
+    ORDER BY d.create_time DESC
+</select>
+
+    <select id="getDetectDetail" parameterType="backend.entity.Detect" resultType="map">
+        select d.*,a.areaName
+        from detect d , area a
+        <where>
+            a.areaId = d.areaId
+          and d.detectId = #{detectId}
+        </where>
+    </select>
+
+    <select id="getDetectMainList" resultType="map">
+        select d.*,a.areaName
+        from detect d , area a
+        where
+            a.areaId = d.areaId
+
+        ORDER BY d.create_time DESC
+        LIMIT 6
+    </select>
+</mapper>

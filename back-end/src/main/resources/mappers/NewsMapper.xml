@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="backend.mapper.NewsMapper">
+    <insert id="saveNewsInfo"  parameterType="backend.entity.News">
+        insert into news
+        (title,info,content,status,authorId,publish_time,create_time,update_time)
+        values (#{title},#{info},#{content},#{status},#{authorId},
+                #{publish_time},#{create_time},#{update_time})
+    </insert>
+    <select id="selectLastId"  parameterType="backend.entity.News" resultType="Integer">
+        select newsId
+        from news
+        ORDER BY newsId DESC
+        LIMIT 1;
+    </select>
+    <delete id="deleteNews"  parameterType="backend.entity.News" >
+        delete from news
+        where newsId = #{newsId}
+    </delete>
+
+    <update id="saveImgUrl"  parameterType="backend.entity.News">
+        update news set
+        <if test="img_url != null and img_url != ''">
+            `img_url`=#{img_url}
+        </if>
+        where newsId=#{newsId}
+    </update>
+
+    <!-- 分页查询-->
+    <select id="queryNewsListAuthor" parameterType="backend.entity.News" resultType="map">
+        select  n.*,u.userName
+        from news n, user u
+        <where>
+            n.authorId = #{authorId}
+            and n.authorId = u.userId
+            <if test="title != null and title != ''">
+                and n.title  like concat('%', #{title}, '%')
+            </if>
+        </where>
+        ORDER BY n.newsId DESC
+    </select>
+    <select id="queryNewsListManager" parameterType="backend.entity.News" resultType="map">
+        select n.*,u.userName
+        from news n, user u
+        <where>
+            n.authorId = u.userId
+            <if test="news.title != null and news.title != ''">
+                and n.title  like concat('%', #{news.title}, '%')
+            </if>
+            <if test="authorName != null and authorName != ''">
+                and u.userName  like concat('%', #{authorName}, '%')
+            </if>
+        </where>
+        ORDER BY n.newsId DESC
+    </select>
+    <select id="getMainNewsList" resultType="map">
+        select n.newsId, n.title, n.info, n.img_url,n.publish_time, u.userName
+        from news n, user u
+        <where>
+            n.authorId = u.userId
+            and n.status = 1
+        </where>
+        ORDER BY n.publish_time DESC
+        LIMIT 10
+    </select>
+    <select id="loadMainNewsList" parameterType="int"  resultType="map">
+        select n.newsId, n.title, n.info, n.img_url, u.userName
+        from news n, user u
+        <where>
+            n.authorId = u.userId
+            and n.status = 1
+        </where>
+        ORDER BY n.publish_time DESC
+        LIMIT 10
+        OFFSET ${offset}
+    </select>
+    <select id="detail" parameterType="backend.entity.News" resultType="map">
+        select DISTINCT n.*,u.userName
+        from news n, user u
+        <where>
+            n.authorId = u.userId
+            and
+            n.newsId =  #{newsId}
+        </where>
+    </select>
+    <update id="updateNewsInfo"  parameterType="backend.entity.News">
+        update news set
+        <if test="title != null and title != ''">
+            `title`=#{title},
+        </if>
+        <if test="info != null and info != ''">
+            `info`=#{info},
+        </if>
+        <if test="img_url != null and img_url != ''">
+            `img_url`=#{img_url},
+        </if>
+        <if test="content != null and content != ''">
+            `content`=#{content},
+        </if>
+        <if test="status != null">
+            `status`=#{status},
+        </if>
+        <if test="publish_time != null">
+            `publish_time`=#{publish_time},
+        </if>
+        <if test="update_time != null">
+            `update_time`=#{update_time}
+        </if>
+        where newsId=#{newsId}
+    </update>
+
+</mapper>

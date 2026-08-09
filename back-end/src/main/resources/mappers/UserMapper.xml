@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="backend.mapper.UserMapper">
+
+    <select id="getUserByAccount" resultType="backend.entity.User">
+        select `userId`,`userName`,`phone`,`account` from user where account = #{value}
+    </select>
+
+    <select id="getUserByLoginInfo" resultType="backend.entity.User">
+        select `userId`,`userName`,`phone`,`account`,`avatar_url`,`create_time` from user where account = #{account} and password = #{password}
+    </select>
+    <delete id="delete"  parameterType="backend.entity.User">
+        delete from user where userId=#{userId}
+    </delete>
+    <!-- 用户详细信息-->
+    <select id="detail" parameterType="backend.entity.User" resultType="map">
+        select u.*,r.roleName
+        from user u,role r
+        <where>
+            <if test="userId != null and userId != ''">
+                and u.userId=#{userId}
+            </if>
+        and u.roleId=r.roleId
+        </where>
+    </select>
+    <!-- 用户信息分页查询-->
+    <select id="queryUserList" parameterType="backend.entity.User" resultType="map">
+        select u.*,r.roleName
+        from user u, role r
+        <where>
+            r.roleId=u.roleId
+            <if test="userName != null and userName != ''">
+                and userName  like concat('%', #{userName}, '%')
+            </if>
+        </where>
+        order By userId
+    </select>
+
+    <insert id="saveUserInfo"  parameterType="backend.entity.User">
+        insert into user
+        (userName,roleId,account,email,password,phone,avatar_url,create_time,update_time)
+        values (#{userName},#{roleId},#{account},#{email},#{password},#{phone},#{avatar_url},#{create_time},#{update_time})
+    </insert>
+
+    <select id="getAreaManager" resultType="map">
+        select userId, userName,roleId
+        from user
+        where roleId=2 or roleId=1
+    </select>
+    <!-- 获取用户姓名 -->
+    <select id="getUserName" parameterType="backend.entity.User" resultType="backend.entity.User">
+        select userName from user
+        where userId=#{userId}
+    </select>
+
+    <!--更新用户信息 -->
+    <update id="update"  parameterType="backend.entity.User">
+        update user set
+        <if test="userName != null and userName != ''">
+            `userName`=#{userName},
+        </if>
+        <if test="email != null and email != ''">
+            `email`=#{email},
+        </if>
+        <if test="phone != null and phone != ''">
+            `phone`=#{phone},
+        </if>
+        <if test="avatar_url != null and avatar_url != ''">
+            `avatar_url`=#{avatar_url},
+        </if>
+        <if test="update_time != null">
+            `update_time`=#{update_time}
+        </if>
+        where userId=#{userId}
+    </update>
+</mapper>
